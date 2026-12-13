@@ -17,6 +17,8 @@ SMTP_FROM="SamEduHub <no-reply@your-verified-domain.example>"
 
 Use the HTTPS public app URL for `AUTH_URL` in production. Never prefix SMTP secrets with `NEXT_PUBLIC_` or commit `.env.local`.
 
+For this Vercel deployment, set `AUTH_URL` to `https://wounds-to-wings.vercel.app` in **Vercel → Project Settings → Environment Variables** for Production, then redeploy. The app also falls back to Vercel's production domain when `AUTH_URL` is missing or mistakenly points to localhost.
+
 ## Flows
 
 - Registration creates a student account and emails a one-hour verification link.

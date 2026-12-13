@@ -27,8 +27,30 @@ export async function sendEmail(message: Omit<SendMailOptions, "from">): Promise
   await getTransporter().sendMail({ ...message, from: required("SMTP_FROM") });
 }
 
+const PRODUCTION_URL = "https://wounds-to-wings.vercel.app";
+
+function getAuthBaseUrl(): string {
+  const configuredUrl = process.env.AUTH_URL?.trim();
+  if (process.env.NODE_ENV !== "production") return configuredUrl || "http://localhost:3000";
+
+  if (configuredUrl) {
+    try {
+      const parsed = new URL(configuredUrl);
+      const localHost = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+      if (!localHost) return parsed.origin;
+    } catch {
+      // Use Vercel's deployment URL if an invalid value was configured.
+    }
+  }
+
+  const vercelHost = process.env.VERCEL_ENV === "production"
+    ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+    : process.env.VERCEL_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return vercelHost ? `https://${vercelHost.replace(/^https?:\/\//, "")}` : PRODUCTION_URL;
+}
+
 export function getAuthUrl(path: string, token: string): string {
-  const base = required("AUTH_URL");
+  const base = getAuthBaseUrl();
   const url = new URL(path, base);
   if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
     throw new Error("AUTH_URL must use HTTPS outside local development.");
