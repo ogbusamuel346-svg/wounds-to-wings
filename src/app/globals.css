@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root {
+  --brand: #164b8c;
+  --brand-bright: #2878d0;
+  --accent: #f59e0b;
+  --ink: #172b45;
+  --page: #f7f9fc;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
