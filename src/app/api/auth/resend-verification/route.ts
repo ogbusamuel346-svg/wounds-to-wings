@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { emailOnlySchema } from "@/lib/auth/validation";
 import { checkAuthRateLimit } from "@/lib/auth/rate-limit";
 import { createOpaqueToken, hashToken } from "@/lib/auth/tokens";
-import { getAuthUrl, renderBrandedEmail, sendEmail } from "@/lib/email/sender";
+import { getAuthUrl, getEmailDeliveryFailure, renderBrandedEmail, sendEmail } from "@/lib/email/sender";
 
 export const runtime = "nodejs";
 const generic = { message: "If the account needs verification, a new email will be sent." };
@@ -43,9 +43,9 @@ export async function POST(request: Request) {
       html: brandedEmail.html,
     });
   } catch (error) {
-    const details = error instanceof Error ? error.message : "unknown email error";
-    console.error("Verification email delivery failed", details);
-    return NextResponse.json({ error: "We could not send the verification email. Please check the email service configuration in Vercel and try again." }, { status: 503 });
+    const failure = getEmailDeliveryFailure(error);
+    console.error("Verification email delivery failed", failure.details);
+    return NextResponse.json({ error: failure.message }, { status: 503 });
   }
   return NextResponse.json(generic, { status: 202 });
 }

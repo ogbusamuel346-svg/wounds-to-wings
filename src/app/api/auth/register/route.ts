@@ -4,7 +4,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { registrationSchema } from "@/lib/auth/validation";
 import { checkAuthRateLimit } from "@/lib/auth/rate-limit";
 import { createOpaqueToken, hashToken } from "@/lib/auth/tokens";
-import { getAuthUrl, renderBrandedEmail, sendEmail } from "@/lib/email/sender";
+import { getAuthUrl, getEmailDeliveryFailure, renderBrandedEmail, sendEmail } from "@/lib/email/sender";
 
 export const runtime = "nodejs";
 
@@ -68,9 +68,9 @@ export async function POST(request: Request) {
       html: brandedEmail.html,
     });
   } catch (error) {
-    const details = error instanceof Error ? error.message : "unknown email error";
-    console.error("Verification email delivery failed", details);
-    return NextResponse.json({ error: "Your account was created, but we could not send the verification email. Please check the email service configuration in Vercel, then use Resend verification." }, { status: 503 });
+    const failure = getEmailDeliveryFailure(error);
+    console.error("Verification email delivery failed", failure.details);
+    return NextResponse.json({ error: `Your account was created, but we could not send the verification email. ${failure.message}` }, { status: 503 });
   }
 
   return NextResponse.json({ message: "Your account was created. Check your inbox and spam folder for the verification email." }, { status: 201 });
