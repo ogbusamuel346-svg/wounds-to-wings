@@ -43,7 +43,9 @@ export async function POST(request: Request) {
       html: brandedEmail.html,
     });
   } catch (error) {
-    console.error("Verification email delivery failed", error instanceof Error ? error.message : "unknown email error");
+    const details = error instanceof Error ? error.message : "unknown email error";
+    console.error("Verification email delivery failed", details);
+    return NextResponse.json({ error: "We could not send the verification email. Please check the email service configuration in Vercel and try again." }, { status: 503 });
   }
   return NextResponse.json(generic, { status: 202 });
 }

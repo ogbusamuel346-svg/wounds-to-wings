@@ -47,29 +47,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "If this address can be registered, a verification email will be sent." }, { status: 202 });
   }
 
-  if (userId) {
-    try {
-      const url = getAuthUrl("/verify-email", rawToken);
-      const brandedEmail = renderBrandedEmail({
-        preheader: "Confirm your email to activate your SamEduHub account.",
-        title: "Confirm your email",
-        greetingName: fullName,
-        paragraphs: ["Thanks for joining SamEduHub. Confirm this email address to activate your account and start your Wounds to Wings practice."],
-        buttonLabel: "Verify email address",
-        actionUrl: url,
-        expiryNote: "This verification link expires in one hour.",
-        ignoreNote: "If you did not create a SamEduHub account, you can ignore this email.",
-      });
-      await sendEmail({
-        to: email,
-        subject: "Confirm your SamEduHub email",
-        text: brandedEmail.text,
-        html: brandedEmail.html,
-      });
-    } catch (error) {
-      console.error("Verification email delivery failed", error instanceof Error ? error.message : "unknown email error");
-    }
+  if (!userId) return NextResponse.json({ error: "We could not prepare your account. Please try again." }, { status: 500 });
+
+  try {
+    const url = getAuthUrl("/verify-email", rawToken);
+    const brandedEmail = renderBrandedEmail({
+      preheader: "Confirm your email to activate your SamEduHub account.",
+      title: "Confirm your email",
+      greetingName: fullName,
+      paragraphs: ["Thanks for joining SamEduHub. Confirm this email address to activate your account and start your Wounds to Wings practice."],
+      buttonLabel: "Verify email address",
+      actionUrl: url,
+      expiryNote: "This verification link expires in one hour.",
+      ignoreNote: "If you did not create a SamEduHub account, you can ignore this email.",
+    });
+    await sendEmail({
+      to: email,
+      subject: "Confirm your SamEduHub email",
+      text: brandedEmail.text,
+      html: brandedEmail.html,
+    });
+  } catch (error) {
+    const details = error instanceof Error ? error.message : "unknown email error";
+    console.error("Verification email delivery failed", details);
+    return NextResponse.json({ error: "Your account was created, but we could not send the verification email. Please check the email service configuration in Vercel, then use Resend verification." }, { status: 503 });
   }
 
-  return NextResponse.json({ message: "If this address can be registered, a verification email will be sent." }, { status: 202 });
+  return NextResponse.json({ message: "Your account was created. Check your inbox and spam folder for the verification email." }, { status: 201 });
 }
