@@ -11,12 +11,13 @@ let transporter: Transporter | undefined;
 
 function getTransporter(): Transporter {
   if (!transporter) {
-    const port = Number(process.env.SMTP_PORT ?? "465");
+    const port = Number(process.env.SMTP_PORT ?? "587");
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("SMTP_PORT is invalid.");
     transporter = nodemailer.createTransport({
       host: required("SMTP_HOST"),
       port,
       secure: port === 465,
+      requireTLS: port === 587,
       auth: { user: required("SMTP_USER"), pass: required("SMTP_PASSWORD") },
     });
   }
@@ -30,15 +31,9 @@ export async function sendEmail(message: Omit<SendMailOptions, "from">): Promise
 export function getEmailDeliveryFailure(error: unknown): { details: string; message: string } {
   const rawDetails = error instanceof Error ? error.message : "unknown email error";
   const details = rawDetails.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted email]");
-  if (/only send testing emails to your own email address/i.test(rawDetails)) {
-    return {
-      details,
-      message: "Resend is in test mode and only allows email to your Resend account address. Verify a sending domain in Resend, set SMTP_FROM to an address on that domain in Vercel, then try again.",
-    };
-  }
   return {
     details,
-    message: "We could not send the verification email. Please check the email service configuration in Vercel and try again.",
+    message: "We could not send the verification email. Check the Brevo SMTP host, port, SMTP login, SMTP key, and approved sender address in the deployment settings.",
   };
 }
 

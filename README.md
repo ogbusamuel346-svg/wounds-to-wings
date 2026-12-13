@@ -1,13 +1,13 @@
 # SamEduHub — Wounds to Wings JAMB Practice
 
-A Next.js application for focused JAMB practice on *Wounds to Wings*. The project uses TypeScript, Tailwind CSS, Prisma, Neon PostgreSQL, and Resend SMTP for account emails.
+A Next.js application for focused JAMB practice on *Wounds to Wings*. The project uses TypeScript, Tailwind CSS, Prisma, Neon PostgreSQL, and Brevo SMTP for account emails.
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
 - A Neon PostgreSQL database
-- A Resend API key for sending verification and password reset emails
+- Brevo SMTP credentials for sending verification and password reset emails
 
 ## Local setup
 
@@ -34,7 +34,7 @@ A Next.js application for focused JAMB practice on *Wounds to Wings*. The projec
 
 Open [http://localhost:3000](http://localhost:3000).
 
-See [NEON_SETUP.md](./NEON_SETUP.md) for database details and [AUTH_SETUP.md](./AUTH_SETUP.md) for Resend SMTP and account setup.
+See [NEON_SETUP.md](./NEON_SETUP.md) for database details and [AUTH_SETUP.md](./AUTH_SETUP.md) for Brevo SMTP and account setup.
 
 ## Available scripts
 
