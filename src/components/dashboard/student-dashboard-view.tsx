@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { ProfileEditor } from "@/components/dashboard/profile-editor";
 
 type DashboardData = Awaited<ReturnType<typeof import("@/lib/dashboard/student-dashboard").getStudentDashboardData>>;
 
 const navItems = [
   { label: "Dashboard", href: "#overview", icon: "▦" },
   { label: "Study novel", href: "#study", icon: "▤" },
-  { label: "Practice", href: "#practice", icon: "◉" },
-  { label: "My results", href: "#results", icon: "▥" },
+  { label: "Practice", href: "/practice", icon: "◉" },
+  { label: "My results", href: "/results", icon: "▥" },
   { label: "Profile", href: "#profile", icon: "○" },
 ];
 
@@ -54,9 +55,9 @@ export function StudentDashboardView({ user, data }: { user: { fullName: string;
   const firstName = user.fullName.trim().split(/\s+/)[0] || "Student";
   const date = new Intl.DateTimeFormat("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" }).format(new Date());
   const modes = [
-    { number: "01", title: "Chapter practice", description: "Build understanding one chapter at a time.", meta: `${data.chapters.length} ${data.chapters.length === 1 ? "chapter" : "chapters"} in your study plan`, href: "#chapters", action: "Explore chapters", accent: "blue" },
-    { number: "02", title: "Random practice", description: "Mix questions from the published question bank.", meta: `${data.publishedQuestionCount} published ${data.publishedQuestionCount === 1 ? "question" : "questions"}`, href: "#question-bank", action: "View question bank", accent: "orange" },
-    { number: "03", title: "Full novel CBT", description: "Prepare for a timed, exam-style session.", meta: "50 questions · 30 minutes", href: "#exam-format", action: "View exam format", accent: "green" },
+    { number: "01", title: "Chapter practice", description: "Build understanding one chapter at a time.", meta: `${data.chapters.filter((chapter) => chapter.availableQuestions > 0).length} ${data.chapters.filter((chapter) => chapter.availableQuestions > 0).length === 1 ? "chapter" : "chapters"} with published questions`, href: "/practice?mode=CHAPTER", action: "Choose a chapter", accent: "blue" },
+    { number: "02", title: "Random practice", description: "Mix questions from the published question bank.", meta: `${data.publishedQuestionCount} published ${data.publishedQuestionCount === 1 ? "question" : "questions"}`, href: "/practice?mode=RANDOM", action: "Start random practice", accent: "orange" },
+    { number: "03", title: "Full novel CBT", description: "Prepare for a timed, exam-style session.", meta: "50 questions · 30 minutes", href: "/practice?mode=CBT", action: "Start full novel CBT", accent: "green" },
   ] as const;
 
   return <div className="min-h-screen bg-[#f4f7fb] text-[#172b45]">
@@ -92,7 +93,7 @@ export function StudentDashboardView({ user, data }: { user: { fullName: string;
       <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
         <section className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div><p className="text-sm font-semibold text-[#2878d0]">Your learning overview</p><h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#172b45] sm:text-[34px]">Welcome back, {firstName}</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">A little focused practice can make a big difference. Choose a study path and keep moving forward.</p></div>
-          <a href="#practice" className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#164b8c] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#123e74]">Explore practice <span aria-hidden="true">→</span></a>
+          <Link href="/practice" className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#164b8c] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#123e74]">Explore practice <span aria-hidden="true">→</span></Link>
         </section>
 
         <section aria-label="Performance summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -109,7 +110,7 @@ export function StudentDashboardView({ user, data }: { user: { fullName: string;
               <div className="flex items-start justify-between"><span className="text-xs font-extrabold tracking-[0.16em] text-slate-300">{mode.number}</span><span className={`h-2.5 w-2.5 rounded-full ${mode.accent === "blue" ? "bg-[#2878d0]" : mode.accent === "orange" ? "bg-[#f59e0b]" : "bg-emerald-500"}`} /></div>
               <h3 className="mt-5 text-lg font-bold text-[#172b45]">{mode.title}</h3><p className="mt-2 min-h-10 text-sm leading-5 text-slate-500">{mode.description}</p>
               <p className="mt-5 border-t border-slate-100 pt-4 text-xs font-semibold text-slate-500">{mode.meta}</p>
-              <a href={mode.href} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#164b8c] group-hover:text-[#2878d0]">{mode.action}<span aria-hidden="true">→</span></a>
+              <Link href={mode.href} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#164b8c] group-hover:text-[#2878d0]">{mode.action}<span aria-hidden="true">→</span></Link>
             </article>)}
           </div>
         </section>
@@ -129,7 +130,7 @@ export function StudentDashboardView({ user, data }: { user: { fullName: string;
           </section>
 
           <section id="results" className="scroll-mt-28">
-            <SectionHeading eyebrow="Your activity" title="Recent results" />
+            <SectionHeading eyebrow="Your activity" title="Recent results" href="/results" linkText="View all" />
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(23,43,69,0.03)] sm:p-6">
               {data.recentAttempts.length === 0 ? <div className="rounded-xl bg-[#f7f9fc] px-5 py-8 text-center"><span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-amber-50 text-xl text-amber-700">↗</span><h3 className="mt-3 font-bold text-[#172b45]">Your results will appear here</h3><p className="mx-auto mt-1.5 max-w-xs text-sm leading-5 text-slate-500">Complete a practice session to see your score and history.</p></div> : <ul className="divide-y divide-slate-100">
                 {data.recentAttempts.map((attempt) => <li key={attempt.id} className="flex items-center justify-between gap-3 py-4 first:pt-0 last:pb-0">
@@ -159,6 +160,7 @@ export function StudentDashboardView({ user, data }: { user: { fullName: string;
         <section id="profile" className="mt-8 scroll-mt-28 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(23,43,69,0.03)] sm:p-6">
           <SectionHeading eyebrow="Your account" title="Profile and security" />
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-full bg-[#dcecff] font-bold text-[#164b8c]">{initials(user.fullName)}</span><div><p className="font-bold text-[#172b45]">{user.fullName}</p><p className="mt-1 text-sm text-slate-500">{user.email}</p></div></div><span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Verified student account</span></div>
+          <ProfileEditor fullName={user.fullName} />
         </section>
 
         <footer className="py-8 text-center text-xs text-slate-400">SamEduHub · Wounds to Wings JAMB Practice</footer>

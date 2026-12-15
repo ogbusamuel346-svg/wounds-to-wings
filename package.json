@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:seed-book-source": "node prisma/seed-book-source.mjs",
     "db:studio": "prisma studio"
   },
   "dependencies": {
