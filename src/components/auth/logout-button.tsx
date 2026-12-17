@@ -12,5 +12,5 @@ export function LogoutButton() {
     router.replace("/login");
     router.refresh();
   }
-  return <button onClick={logout} disabled={pending} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#164b8c] hover:bg-slate-50 disabled:opacity-60">{pending ? "Signing out…" : "Sign out"}</button>;
+  return <button onClick={logout} disabled={pending} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#612f25] hover:bg-slate-50 disabled:opacity-60">{pending ? "Signing out…" : "Sign out"}</button>;
 }

@@ -6,8 +6,8 @@ import { useState, type FormEvent } from "react";
 
 type Mode = "register" | "login" | "forgot" | "reset" | "verify" | "resend";
 
-const fieldClass = "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#2878d0] focus:ring-2 focus:ring-blue-100";
-const labelClass = "block text-sm font-semibold text-[#263d59]";
+const fieldClass = "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#bd6532] focus:ring-2 focus:ring-[#f7eddb]";
+const labelClass = "block text-sm font-semibold text-[#48261f]";
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
@@ -53,8 +53,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
       {!search.get("token") && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">This verification link is missing its token.</p>}
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
-      <button disabled={pending || !search.get("token")} className="w-full rounded-lg bg-[#164b8c] px-4 py-3 text-sm font-bold text-white hover:bg-[#123e74] disabled:cursor-not-allowed disabled:opacity-60">{pending ? "Verifying…" : "Verify email address"}</button>
-      <p className="text-center text-sm text-slate-600"><Link className="font-semibold text-[#164b8c]" href="/login">Continue to sign in</Link></p>
+      <button disabled={pending || !search.get("token")} className="w-full rounded-lg bg-[#612f25] px-4 py-3 text-sm font-bold text-white hover:bg-[#4d241d] disabled:cursor-not-allowed disabled:opacity-60">{pending ? "Verifying…" : "Verify email address"}</button>
+      <p className="text-center text-sm text-slate-600"><Link className="font-semibold text-[#612f25]" href="/login">Continue to sign in</Link></p>
     </form>;
   }
 
@@ -65,14 +65,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
     {(mode === "register" || mode === "reset") && <label className={labelClass}>Confirm password<input className={fieldClass} name="confirmPassword" type="password" autoComplete="new-password" required minLength={10} maxLength={128} /></label>}
     {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {message && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
-    <button disabled={pending} className="w-full rounded-lg bg-[#164b8c] px-4 py-3 text-sm font-bold text-white hover:bg-[#123e74] disabled:cursor-not-allowed disabled:opacity-60">
+    <button disabled={pending} className="w-full rounded-lg bg-[#612f25] px-4 py-3 text-sm font-bold text-white hover:bg-[#4d241d] disabled:cursor-not-allowed disabled:opacity-60">
       {pending ? "Please wait…" : ({ register: "Create student account", login: "Sign in", forgot: "Send reset link", reset: "Update password", resend: "Send verification email" } as const)[mode]}
     </button>
     <div className="flex flex-wrap justify-between gap-2 text-sm">
-      {mode === "login" && <><Link className="font-semibold text-[#164b8c]" href="/forgot-password">Forgot password?</Link><Link className="font-semibold text-[#164b8c]" href="/resend-verification">Resend verification</Link></>}
-      {(mode === "register" || mode === "resend") && <Link className="font-semibold text-[#164b8c]" href="/login">Already have an account? Sign in</Link>}
-      {mode === "forgot" && <Link className="font-semibold text-[#164b8c]" href="/login">Back to sign in</Link>}
-      {mode === "reset" && <Link className="font-semibold text-[#164b8c]" href="/login">Back to sign in</Link>}
+      {mode === "login" && <><Link className="font-semibold text-[#612f25]" href="/forgot-password">Forgot password?</Link><Link className="font-semibold text-[#612f25]" href="/resend-verification">Resend verification</Link></>}
+      {(mode === "register" || mode === "resend") && <Link className="font-semibold text-[#612f25]" href="/login">Already have an account? Sign in</Link>}
+      {mode === "forgot" && <Link className="font-semibold text-[#612f25]" href="/login">Back to sign in</Link>}
+      {mode === "reset" && <Link className="font-semibold text-[#612f25]" href="/login">Back to sign in</Link>}
     </div>
   </form>;
 }

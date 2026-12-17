@@ -23,8 +23,8 @@ export function ProfileEditor({ fullName }: { fullName: string }) {
   }
 
   return <form onSubmit={save} className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-    <label className="text-sm font-semibold text-[#172b45]">Display name<input value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={100} required className="mt-2 block w-full rounded-xl border border-slate-200 px-4 py-2.5 font-normal" /></label>
-    <button disabled={busy || name.trim() === savedName} className="rounded-xl bg-[#164b8c] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save name"}</button>
+    <label className="text-sm font-semibold text-[#33251f]">Display name<input value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={100} required className="mt-2 block w-full rounded-xl border border-slate-200 px-4 py-2.5 font-normal" /></label>
+    <button disabled={busy || name.trim() === savedName} className="rounded-xl bg-[#612f25] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save name"}</button>
     {(message || error) && <p role={error ? "alert" : "status"} className={`text-sm sm:col-span-2 ${error ? "text-rose-700" : "text-emerald-700"}`}>{error || message}</p>}
   </form>;
 }
