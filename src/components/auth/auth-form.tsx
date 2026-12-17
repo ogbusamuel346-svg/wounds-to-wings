@@ -9,6 +9,21 @@ type Mode = "register" | "login" | "forgot" | "reset" | "verify" | "resend";
 const fieldClass = "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#bd6532] focus:ring-2 focus:ring-[#f7eddb]";
 const labelClass = "block text-sm font-semibold text-[#48261f]";
 
+function PasswordField({ name, label, autoComplete, minLength }: { name: string; label: string; autoComplete: string; minLength: number }) {
+  const [visible, setVisible] = useState(false);
+  const id = `auth-${name}`;
+
+  return <label className={labelClass} htmlFor={id}>
+    {label}
+    <span className="relative mt-1.5 block">
+      <input id={id} className={`${fieldClass} pr-16`} name={name} type={visible ? "text" : "password"} autoComplete={autoComplete} required minLength={minLength} maxLength={128} />
+      <button type="button" onClick={() => setVisible((current) => !current)} aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`} aria-pressed={visible} className="absolute inset-y-0 right-3 my-auto h-fit rounded px-1 py-1 text-xs font-bold text-[#8b4b2c] hover:text-[#612f25] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bd6532]">
+        {visible ? "Hide" : "Show"}
+      </button>
+    </span>
+  </label>;
+}
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const search = useSearchParams();
@@ -61,8 +76,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return <form onSubmit={submit} className="space-y-4">
     {mode === "register" && <label className={labelClass}>Full name<input className={fieldClass} name="fullName" autoComplete="name" required minLength={2} maxLength={120} /></label>}
     {(mode === "register" || mode === "login" || mode === "forgot" || mode === "resend") && <label className={labelClass}>Email address<input className={fieldClass} name="email" type="email" autoComplete="email" required maxLength={254} /></label>}
-    {(mode === "register" || mode === "login" || mode === "reset") && <label className={labelClass}>{mode === "reset" ? "New password" : "Password"}<input className={fieldClass} name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "login" ? 1 : 10} maxLength={128} /></label>}
-    {(mode === "register" || mode === "reset") && <label className={labelClass}>Confirm password<input className={fieldClass} name="confirmPassword" type="password" autoComplete="new-password" required minLength={10} maxLength={128} /></label>}
+    {(mode === "register" || mode === "login" || mode === "reset") && <PasswordField name="password" label={mode === "reset" ? "New password" : "Password"} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "login" ? 1 : 10} />}
+    {(mode === "register" || mode === "reset") && <PasswordField name="confirmPassword" label="Confirm password" autoComplete="new-password" minLength={10} />}
     {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {message && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
     <button disabled={pending} className="w-full rounded-lg bg-[#612f25] px-4 py-3 text-sm font-bold text-white hover:bg-[#4d241d] disabled:cursor-not-allowed disabled:opacity-60">
