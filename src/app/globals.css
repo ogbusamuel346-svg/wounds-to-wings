@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --brand: #164b8c;
-  --brand-bright: #2878d0;
-  --accent: #f59e0b;
-  --ink: #172b45;
-  --page: #f7f9fc;
+  --brand: #612f25;
+  --brand-bright: #bd6532;
+  --accent: #edbd4f;
+  --ink: #33251f;
+  --page: #fffaf0;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+::selection { background: #edbd4f; color: #48261f; }
+a:focus-visible { outline: 3px solid #bd6532; outline-offset: 3px; }

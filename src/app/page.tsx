@@ -1,35 +1,89 @@
+import Image from "next/image";
 import Link from "next/link";
+
+const studySteps = [
+  { number: "01", title: "Study chapter by chapter", description: "Build your understanding one part of the novel at a time." },
+  { number: "02", title: "Practise JAMB style questions", description: "Check your recall with focused objective questions." },
+  { number: "03", title: "Learn from each session", description: "Review your results and see where to revise next." },
+];
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#f7f9fc] text-[#172b45]">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <Link className="text-xl font-bold text-[#164b8c]" href="/">SamEduHub</Link>
-        <nav className="flex items-center gap-3 text-sm font-semibold">
-          <a className="rounded-lg px-4 py-2 text-[#164b8c] hover:bg-blue-50" href="/login">Log in</a>
-          <a className="rounded-lg bg-[#164b8c] px-4 py-2 text-white hover:bg-[#123e74]" href="/register">Create account</a>
+    <main className="min-h-screen overflow-hidden bg-[#fffaf0] text-[#33251f]">
+      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+        <Link className="flex items-center gap-3" href="/" aria-label="SamEduHub home">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#612f25] text-lg font-black text-[#ffcf61] shadow-sm">S</span>
+          <span className="text-lg font-extrabold tracking-tight text-[#612f25] sm:text-xl">SamEduHub</span>
+        </Link>
+        <nav className="flex items-center gap-2 text-sm font-bold sm:gap-4">
+          <Link className="rounded-full px-4 py-2.5 text-[#612f25] transition hover:bg-[#f4e7d4]" href="/login">Log in</Link>
+          <Link className="rounded-full bg-[#612f25] px-4 py-2.5 text-white shadow-sm transition hover:bg-[#4d241d] sm:px-5" href="/register">Create account</Link>
         </nav>
       </header>
-      <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-16 md:grid-cols-[1.2fr_.8fr] md:items-center md:pt-24">
-        <div>
-          <p className="mb-5 inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-[#164b8c]">Focused JAMB literature practice</p>
-          <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight md:text-6xl">Prepare for <span className="text-[#2878d0]">Wounds to Wings</span> with confidence.</h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">Study chapter by chapter, practise with objective questions and see where you can improve, all in one focused learning space.</p>
+
+      <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-8 sm:px-8 md:grid-cols-[1.05fr_.95fr] md:gap-8 md:pb-28 md:pt-10 lg:px-12">
+        <div className="absolute -left-32 top-16 h-80 w-80 rounded-full bg-[#f7d989]/30 blur-3xl" aria-hidden="true" />
+        <div className="relative z-10 max-w-2xl">
+          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#e8cf9d] bg-white/80 px-4 py-2 text-xs font-extrabold uppercase tracking-[.15em] text-[#8b4b2c] shadow-sm sm:text-sm">
+            <span className="h-2 w-2 rounded-full bg-[#d87837]" /> JAMB literature practice
+          </p>
+          <h1 className="font-serif text-5xl font-black leading-[1.04] tracking-[-.04em] text-[#48261f] sm:text-6xl lg:text-7xl">
+            From <span className="text-[#bd6532]">wounds</span> to wings.
+          </h1>
+          <p className="mt-5 max-w-xl font-serif text-2xl font-bold leading-snug text-[#6f3b2b] sm:text-3xl">Prepare for <em>Wounds to Wings</em> with confidence.</p>
+          <p className="mt-6 max-w-xl text-base leading-8 text-[#735f52] sm:text-lg">Explore the novel chapter by chapter, practise objective questions and use each result to guide your next revision session.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="/register" className="rounded-lg bg-[#164b8c] px-6 py-3 font-semibold text-white shadow-sm hover:bg-[#123e74]">Start practising <span aria-hidden="true">→</span></a>
-            <a href="/login" className="rounded-lg border border-slate-300 bg-white px-6 py-3 font-semibold text-[#164b8c] hover:bg-slate-50">I already have an account</a>
+            <Link href="/register" className="inline-flex items-center gap-3 rounded-full bg-[#612f25] px-6 py-3.5 font-bold text-white shadow-[0_10px_24px_rgba(97,47,37,.2)] transition hover:-translate-y-0.5 hover:bg-[#4d241d]">
+              Start practising <span aria-hidden="true" className="text-xl text-[#ffcf61]">→</span>
+            </Link>
+            <Link href="/login" className="rounded-full border border-[#dbc9ad] bg-white/80 px-6 py-3.5 font-bold text-[#612f25] transition hover:bg-white">I have an account</Link>
+          </div>
+          <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#eadbc3] pt-6 text-sm font-semibold text-[#735f52]">
+            <span><b className="mr-2 text-[#bd6532]">11</b> chapters</span>
+            <span><b className="mr-2 text-[#bd6532]">JAMB</b> focused</span>
+            <span><b className="mr-2 text-[#bd6532]">Your pace</b> your progress</span>
           </div>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm md:p-9">
-          <p className="text-sm font-bold uppercase tracking-wider text-[#2878d0]">A clear way to prepare</p>
-          <div className="mt-6 space-y-5">
-            {[['01', 'Practise by chapter', 'Build understanding one part of the novel at a time.'], ['02', 'Try a mixed session', 'Check your recall across the material you have studied.'], ['03', 'Review your progress', 'Use your results to guide what you revise next.']].map(([number, title, description]) => (
-              <div className="flex gap-4" key={number}><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-amber-700">{number}</span><div><h2 className="font-semibold">{title}</h2><p className="mt-1 text-sm leading-6 text-slate-600">{description}</p></div></div>
+
+        <div className="relative mx-auto w-full max-w-[550px] py-8 md:py-12">
+          <div className="absolute inset-x-8 bottom-3 top-12 rotate-6 rounded-[2.5rem] bg-[#edc46f]" aria-hidden="true" />
+          <div className="absolute -right-2 top-4 h-28 w-28 rounded-full border-[18px] border-[#d98245]/20 sm:-right-4 sm:h-36 sm:w-36" aria-hidden="true" />
+          <figure className="relative mx-auto w-[72%] max-w-[350px] -rotate-2 overflow-hidden rounded-[1.15rem] border-[7px] border-white bg-white shadow-[0_28px_55px_rgba(75,42,29,.28)] transition duration-500 hover:rotate-0 hover:scale-[1.02] sm:border-[9px]">
+            <Image
+              src="/images/wounds-to-wings-cover.png"
+              alt="Wounds to Wings: A Journey of Reclamation and Rise by Samuel Adekoya, showing white wings against a golden sky"
+              width={919}
+              height={1300}
+              priority
+              sizes="(max-width: 768px) 70vw, 350px"
+              className="h-auto w-full"
+            />
+          </figure>
+          <figcaption className="relative mx-auto mt-5 w-fit rounded-full border border-[#eadbc3] bg-white/90 px-5 py-2 text-center text-xs font-bold tracking-wide text-[#735f52] shadow-sm sm:text-sm">The novel at the heart of your practice</figcaption>
+        </div>
+      </section>
+
+      <section className="border-y border-[#eadbc3] bg-[#f7eddb] px-5 py-14 sm:px-8 md:py-16 lg:px-12">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-9 max-w-xl">
+            <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#bd6532]">Your study path</p>
+            <h2 className="mt-2 font-serif text-3xl font-black tracking-tight text-[#48261f] sm:text-4xl">A clearer way to prepare.</h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {studySteps.map((step) => (
+              <article key={step.number} className="rounded-2xl border border-[#e7d4b5] bg-[#fffaf2] p-6 shadow-[0_8px_24px_rgba(97,47,37,.04)] sm:p-7">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#612f25] font-extrabold text-[#ffcf61]">{step.number}</span>
+                <h3 className="mt-5 font-serif text-xl font-bold text-[#48261f]">{step.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#735f52]">{step.description}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
-      <footer className="border-t border-slate-200 bg-white px-6 py-6 text-center text-sm text-slate-500">SamEduHub · Wounds to Wings JAMB Practice</footer>
+
+      <footer className="bg-[#48261f] px-5 py-7 text-center text-sm text-[#f4dfb9] sm:px-8">
+        <span className="font-bold text-[#ffcf61]">SamEduHub</span><span className="mx-2 text-[#bd8062]">·</span>Wounds to Wings JAMB Practice
+      </footer>
     </main>
   );
 }
