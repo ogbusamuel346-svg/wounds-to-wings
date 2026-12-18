@@ -10,14 +10,14 @@ const studySteps = [
 export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden bg-[#fffaf0] text-[#33251f]">
-      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-        <Link className="flex items-center gap-3" href="/" aria-label="SamEduHub home">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#612f25] text-lg font-black text-[#ffcf61] shadow-sm">S</span>
-          <span className="text-lg font-extrabold tracking-tight text-[#612f25] sm:text-xl">SamEduHub</span>
+      <header className="relative z-10 mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-x-2 px-3 py-4 sm:gap-x-3 sm:px-8 sm:py-5 lg:px-12">
+        <Link className="flex min-w-0 shrink items-center gap-1.5 sm:shrink-0 sm:gap-3" href="/" aria-label="SamEduHub home">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#612f25] text-sm font-black text-[#ffcf61] shadow-sm sm:h-11 sm:w-11 sm:rounded-2xl sm:text-lg">S</span>
+          <span className="truncate text-xs font-extrabold tracking-tight text-[#612f25] sm:text-xl">SamEduHub</span>
         </Link>
-        <nav className="flex items-center gap-2 text-sm font-bold sm:gap-4">
-          <Link className="rounded-full px-4 py-2.5 text-[#612f25] transition hover:bg-[#f4e7d4]" href="/login">Log in</Link>
-          <Link className="rounded-full bg-[#612f25] px-4 py-2.5 text-white shadow-sm transition hover:bg-[#4d241d] sm:px-5" href="/register">Create account</Link>
+        <nav className="flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap text-[11px] font-bold sm:gap-4 sm:text-sm">
+          <Link className="whitespace-nowrap rounded-full px-1.5 py-2 text-[#612f25] transition hover:bg-[#f4e7d4] sm:px-4 sm:py-2.5" href="/login">Log in</Link>
+          <Link className="whitespace-nowrap rounded-full bg-[#612f25] px-1.5 py-2 text-white shadow-sm transition hover:bg-[#4d241d] sm:px-5 sm:py-2.5" href="/register">Create account</Link>
         </nav>
       </header>
 
@@ -33,10 +33,10 @@ export default function Home() {
           <p className="mt-5 max-w-xl font-serif text-2xl font-bold leading-snug text-[#6f3b2b] sm:text-3xl">Prepare for <em>Wounds to Wings</em> with confidence.</p>
           <p className="mt-6 max-w-xl text-base leading-8 text-[#735f52] sm:text-lg">Explore the novel chapter by chapter, practise objective questions and use each result to guide your next revision session.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="inline-flex items-center gap-3 rounded-full bg-[#612f25] px-6 py-3.5 font-bold text-white shadow-[0_10px_24px_rgba(97,47,37,.2)] transition hover:-translate-y-0.5 hover:bg-[#4d241d]">
+            <Link href="/register" className="inline-flex items-center gap-3 whitespace-nowrap rounded-full bg-[#612f25] px-6 py-3.5 font-bold text-white shadow-[0_10px_24px_rgba(97,47,37,.2)] transition hover:-translate-y-0.5 hover:bg-[#4d241d]">
               Start practising <span aria-hidden="true" className="text-xl text-[#ffcf61]">→</span>
             </Link>
-            <Link href="/login" className="rounded-full border border-[#dbc9ad] bg-white/80 px-6 py-3.5 font-bold text-[#612f25] transition hover:bg-white">I have an account</Link>
+            <Link href="/login" className="whitespace-nowrap rounded-full border border-[#dbc9ad] bg-white/80 px-6 py-3.5 font-bold text-[#612f25] transition hover:bg-white">I have an account</Link>
           </div>
           <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-[#eadbc3] pt-6 text-sm font-semibold text-[#735f52]">
             <span><b className="mr-2 text-[#bd6532]">11</b> chapters</span>
