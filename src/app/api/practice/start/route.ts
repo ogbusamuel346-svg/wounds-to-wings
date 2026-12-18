@@ -26,6 +26,11 @@ export async function POST(request: Request) {
   const parsed = startSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Choose a valid practice mode." }, { status: 400 });
   const { mode, chapterId } = parsed.data;
+  const account = await db.user.findUnique({ where: { id: auth.user!.id }, select: { annualAccessUntil: true } });
+  const hasAnnualAccess = auth.user!.role === "ADMIN" || Boolean(account?.annualAccessUntil && account.annualAccessUntil > new Date());
+  if (!hasAnnualAccess && mode === "CBT") {
+    return NextResponse.json({ code: "ANNUAL_PASS_REQUIRED", error: "The full timed CBT is included with the ₦700 annual practice pass." }, { status: 402 });
+  }
 
   if (mode === "CHAPTER" && !chapterId) return NextResponse.json({ error: "Choose a chapter first." }, { status: 400 });
   if (mode === "CHAPTER" && chapterId) {
@@ -40,7 +45,9 @@ export async function POST(request: Request) {
   const ids = await db.question.findMany({ where, select: { id: true } });
   if (!ids.length) return NextResponse.json({ error: "There are no published questions for this selection yet." }, { status: 404 });
 
-  const requestedCount = mode === "CBT" ? 50 : mode === "CHAPTER" ? 20 : parsed.data.questionCount ?? 10;
+  const requestedCount = hasAnnualAccess
+    ? mode === "CBT" ? 50 : mode === "CHAPTER" ? 20 : parsed.data.questionCount ?? 10
+    : 5;
   const selectedIds = shuffle(ids).slice(0, Math.min(requestedCount, ids.length)).map(({ id }) => id);
   const questions = await db.question.findMany({
     where: { id: { in: selectedIds } },

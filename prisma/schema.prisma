@@ -39,26 +39,52 @@ enum OcrStatus {
   NEEDS_REVIEW
 }
 
+enum AnnualPassPaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
 model User {
-  id              String            @id @default(cuid())
-  fullName        String            @map("full_name")
-  email           String            @unique
-  passwordHash    String            @map("password_hash")
-  role            UserRole          @default(STUDENT)
-  isActive        Boolean           @default(true) @map("is_active")
-  emailVerifiedAt DateTime?         @map("email_verified_at")
-  createdAt       DateTime          @default(now()) @map("created_at")
-  updatedAt       DateTime          @updatedAt @map("updated_at")
-  questions       Question[]        @relation("QuestionCreator")
-  reviewed        Question[]        @relation("QuestionReviewer")
-  attempts        PracticeAttempt[]
-  generationJobs  QuestionGenerationJob[]
-  reviews         QuestionReview[]
-  sessions        AuthSession[]
-  emailTokens     EmailVerificationToken[]
-  resetTokens     PasswordResetToken[]
+  id                 String                   @id @default(cuid())
+  fullName           String                   @map("full_name")
+  email              String                   @unique
+  passwordHash       String                   @map("password_hash")
+  role               UserRole                 @default(STUDENT)
+  isActive           Boolean                  @default(true) @map("is_active")
+  emailVerifiedAt    DateTime?                @map("email_verified_at")
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
+  annualAccessUntil  DateTime?                @map("annual_access_until")
+  questions          Question[]               @relation("QuestionCreator")
+  reviewed           Question[]               @relation("QuestionReviewer")
+  attempts           PracticeAttempt[]
+  generationJobs     QuestionGenerationJob[]
+  reviews            QuestionReview[]
+  sessions           AuthSession[]
+  emailTokens        EmailVerificationToken[]
+  resetTokens        PasswordResetToken[]
+  annualPassPayments AnnualPassPayment[]
 
   @@map("users")
+}
+
+model AnnualPassPayment {
+  id             String                  @id @default(cuid())
+  userId         String                  @map("user_id")
+  reference      String                  @unique
+  amount         Int
+  currency       String                  @default("NGN") @db.VarChar(3)
+  status         AnnualPassPaymentStatus @default(PENDING)
+  paidAt         DateTime?               @map("paid_at")
+  accessStartsAt DateTime?               @map("access_starts_at")
+  accessEndsAt   DateTime?               @map("access_ends_at")
+  createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @updatedAt @map("updated_at")
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt])
+  @@map("annual_pass_payments")
 }
 
 model AuthSession {
@@ -121,18 +147,18 @@ model Novel {
 }
 
 model Chapter {
-  id          String      @id @default(cuid())
-  novelId     String      @map("novel_id")
-  chapterNumber Int       @map("chapter_number")
-  title       String
-  summary     String?
-  createdAt   DateTime    @default(now()) @map("created_at")
-  updatedAt   DateTime    @updatedAt @map("updated_at")
-  novel       Novel       @relation(fields: [novelId], references: [id], onDelete: Cascade)
-  pages       NovelPage[]
-  questions   Question[]
-  attempts    PracticeAttempt[]
-  jobs        QuestionGenerationJob[]
+  id            String                  @id @default(cuid())
+  novelId       String                  @map("novel_id")
+  chapterNumber Int                     @map("chapter_number")
+  title         String
+  summary       String?
+  createdAt     DateTime                @default(now()) @map("created_at")
+  updatedAt     DateTime                @updatedAt @map("updated_at")
+  novel         Novel                   @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  pages         NovelPage[]
+  questions     Question[]
+  attempts      PracticeAttempt[]
+  jobs          QuestionGenerationJob[]
 
   @@unique([novelId, chapterNumber])
   @@index([novelId])
@@ -157,23 +183,23 @@ model NovelPage {
 }
 
 model Question {
-  id            String         @id @default(cuid())
-  chapterId     String         @map("chapter_id")
-  questionText  String         @map("question_text") @db.Text
-  correctOption String         @map("correct_option") @db.Char(1)
-  explanation   String         @db.Text
+  id            String           @id @default(cuid())
+  chapterId     String           @map("chapter_id")
+  questionText  String           @map("question_text") @db.Text
+  correctOption String           @map("correct_option") @db.Char(1)
+  explanation   String           @db.Text
   difficulty    Difficulty
   category      String
-  sourcePage    Int?           @map("source_page")
-  status        QuestionStatus @default(DRAFT)
-  createdById   String         @map("created_by")
-  reviewedById  String?        @map("reviewed_by")
-  publishedAt   DateTime?      @map("published_at")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
-  chapter       Chapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  createdBy     User           @relation("QuestionCreator", fields: [createdById], references: [id])
-  reviewedBy    User?          @relation("QuestionReviewer", fields: [reviewedById], references: [id])
+  sourcePage    Int?             @map("source_page")
+  status        QuestionStatus   @default(DRAFT)
+  createdById   String           @map("created_by")
+  reviewedById  String?          @map("reviewed_by")
+  publishedAt   DateTime?        @map("published_at")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  chapter       Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdBy     User             @relation("QuestionCreator", fields: [createdById], references: [id])
+  reviewedBy    User?            @relation("QuestionReviewer", fields: [reviewedById], references: [id])
   options       QuestionOption[]
   answers       StudentAnswer[]
   reviews       QuestionReview[]
@@ -215,14 +241,14 @@ model PracticeAttempt {
 }
 
 model StudentAnswer {
-  id             String         @id @default(cuid())
-  attemptId      String         @map("attempt_id")
-  questionId     String         @map("question_id")
-  selectedOption String?        @map("selected_option") @db.Char(1)
-  isCorrect      Boolean?       @map("is_correct")
+  id             String          @id @default(cuid())
+  attemptId      String          @map("attempt_id")
+  questionId     String          @map("question_id")
+  selectedOption String?         @map("selected_option") @db.Char(1)
+  isCorrect      Boolean?        @map("is_correct")
   answeredAt     DateTime?
   attempt        PracticeAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  question       Question      @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  question       Question        @relation(fields: [questionId], references: [id], onDelete: Restrict)
 
   @@unique([attemptId, questionId])
   @@index([questionId])
@@ -230,18 +256,18 @@ model StudentAnswer {
 }
 
 model QuestionGenerationJob {
-  id                 String   @id @default(cuid())
-  chapterId          String   @map("chapter_id")
-  requestedCount     Int      @map("requested_count")
-  generatedCount     Int      @default(0) @map("generated_count")
-  status             String   @default("pending")
-  generationSettings Json     @map("generation_settings")
-  errorMessage       String?  @map("error_message") @db.Text
-  createdById        String   @map("created_by")
-  createdAt          DateTime @default(now()) @map("created_at")
+  id                 String    @id @default(cuid())
+  chapterId          String    @map("chapter_id")
+  requestedCount     Int       @map("requested_count")
+  generatedCount     Int       @default(0) @map("generated_count")
+  status             String    @default("pending")
+  generationSettings Json      @map("generation_settings")
+  errorMessage       String?   @map("error_message") @db.Text
+  createdById        String    @map("created_by")
+  createdAt          DateTime  @default(now()) @map("created_at")
   completedAt        DateTime? @map("completed_at")
-  chapter            Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  createdBy          User     @relation(fields: [createdById], references: [id])
+  chapter            Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  createdBy          User      @relation(fields: [createdById], references: [id])
 
   @@index([chapterId, status])
   @@map("question_generation_jobs")
