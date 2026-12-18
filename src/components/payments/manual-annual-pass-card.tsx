@@ -12,6 +12,7 @@ export function ManualAnnualPassCard({ price, accessUntil }: { price: number; ac
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [renewalExpanded, setRenewalExpanded] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const active = accessUntil !== null && new Date(accessUntil).getTime() > Date.now();
@@ -55,8 +56,11 @@ export function ManualAnnualPassCard({ price, accessUntil }: { price: number; ac
   return <section id="membership" className="rounded-2xl border border-[#d9b66d] bg-gradient-to-br from-[#fff6e2] to-[#f7eddb] p-5 sm:p-6">
     <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8b4b2c]">{active ? "Annual pass active" : "Unlock full practice"}</p>
     <h2 className="mt-1 font-serif text-xl font-black text-[#48261f]">Wounds to Wings Practice Pass <span className="whitespace-nowrap text-[#bd6532]">₦{price.toLocaleString("en-NG")} / year</span></h2>
-    <p className="mt-1 text-sm leading-6 text-[#735f52]">{active && accessUntil ? `Your full practice access is active until ${new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(new Date(accessUntil))}. An approved renewal adds another year.` : "Pay by bank transfer to SamEduHub. An admin will verify the transaction before your annual practice access is activated."}</p>
+    <p className="mt-1 text-sm leading-6 text-[#735f52]">{active && accessUntil ? `Your payment is confirmed and full practice access is active until ${new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(new Date(accessUntil))}.` : "Pay by bank transfer to SamEduHub. An admin will verify the transaction before your annual practice access is activated."}</p>
 
+    {active && <button type="button" onClick={() => setRenewalExpanded((expanded) => !expanded)} aria-expanded={renewalExpanded} className="mt-3 rounded-lg border border-[#d9b66d] bg-white px-4 py-2 text-sm font-bold text-[#612f25] hover:bg-[#fffaf2]">{renewalExpanded ? "Hide payment details" : "Renew early"}</button>}
+
+    {(!active || renewalExpanded) && <>
     <div className="mt-5 rounded-xl border border-[#eadbc3] bg-white p-4 sm:p-5">
       <h3 className="font-bold text-[#48261f]">1. Transfer to this account</h3>
       {accountReady ? <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
@@ -75,7 +79,8 @@ export function ManualAnnualPassCard({ price, accessUntil }: { price: number; ac
       {error && <p role="alert" className="mt-3 text-sm font-semibold text-rose-700">{error}</p>}
       <p className="mt-3 text-xs leading-5 text-[#8a7767]">Your pass is activated only after an admin confirms the matching payment and amount in Flutterwave.</p>
     </div>
+    </>}
 
-    {submissions.length > 0 && <div className="mt-4 rounded-xl border border-[#eadbc3] bg-white p-4 sm:p-5"><h3 className="font-bold text-[#48261f]">Your transfer status</h3><ul className="mt-3 divide-y divide-[#f1e5d2]">{submissions.map((submission) => <li key={submission.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><p className="text-sm font-semibold text-[#33251f]">{submission.reference ?? "Bank transfer confirmation"}</p><p className="mt-1 text-xs text-[#8a7767]">₦{submission.amount.toLocaleString("en-NG")} · {new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: "Africa/Lagos" }).format(new Date(submission.submittedAt))}{submission.reviewNote ? ` · ${submission.reviewNote}` : ""}</p></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${submission.status === "APPROVED" ? "bg-emerald-50 text-emerald-700" : submission.status === "REJECTED" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-800"}`}>{statusLabel[submission.status]}</span></li>)}</ul></div>}
+    {submissions.some((submission) => !active || submission.status !== "APPROVED") && <div className="mt-4 rounded-xl border border-[#eadbc3] bg-white p-4 sm:p-5"><h3 className="font-bold text-[#48261f]">Your transfer status</h3><ul className="mt-3 divide-y divide-[#f1e5d2]">{submissions.filter((submission) => !active || submission.status !== "APPROVED").map((submission) => <li key={submission.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><p className="text-sm font-semibold text-[#33251f]">{submission.reference ?? "Bank transfer confirmation"}</p><p className="mt-1 text-xs text-[#8a7767]">₦{submission.amount.toLocaleString("en-NG")} · {new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: "Africa/Lagos" }).format(new Date(submission.submittedAt))}{submission.reviewNote ? ` · ${submission.reviewNote}` : ""}</p></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${submission.status === "APPROVED" ? "bg-emerald-50 text-emerald-700" : submission.status === "REJECTED" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-800"}`}>{statusLabel[submission.status]}</span></li>)}</ul></div>}
   </section>;
 }
