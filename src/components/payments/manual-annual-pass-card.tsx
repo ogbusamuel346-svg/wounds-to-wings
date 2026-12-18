@@ -53,10 +53,13 @@ export function ManualAnnualPassCard({ price, accessUntil }: { price: number; ac
 
   const accountReady = Boolean(account?.name && account.bank && account.number);
   const hasPendingSubmission = submissions.some((submission) => submission.status === "PENDING");
+  const expiry = active && accessUntil
+    ? new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(new Date(accessUntil))
+    : null;
   return <section id="membership" className="rounded-2xl border border-[#d9b66d] bg-gradient-to-br from-[#fff6e2] to-[#f7eddb] p-5 sm:p-6">
     <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8b4b2c]">{active ? "Annual pass active" : "Unlock full practice"}</p>
     <h2 className="mt-1 font-serif text-xl font-black text-[#48261f]">Wounds to Wings Practice Pass <span className="whitespace-nowrap text-[#bd6532]">₦{price.toLocaleString("en-NG")} / year</span></h2>
-    <p className="mt-1 text-sm leading-6 text-[#735f52]">{active && accessUntil ? `Your payment is confirmed and full practice access is active until ${new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(new Date(accessUntil))}.` : "Pay by bank transfer to SamEduHub. An admin will verify the transaction before your annual practice access is activated."}</p>
+    {active && expiry ? <div role="status" className="mt-3 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800"><span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-600 text-sm font-black text-white">✓</span><div><p className="font-extrabold">Payment successful</p><p className="mt-0.5 text-sm">Your annual pass is active until {expiry}.</p></div></div> : <p className="mt-1 text-sm leading-6 text-[#735f52]">Pay by bank transfer to SamEduHub. An admin will verify the transaction before your annual practice access is activated.</p>}
 
     {active && <button type="button" onClick={() => setRenewalExpanded((expanded) => !expanded)} aria-expanded={renewalExpanded} className="mt-3 rounded-lg border border-[#d9b66d] bg-white px-4 py-2 text-sm font-bold text-[#612f25] hover:bg-[#fffaf2]">{renewalExpanded ? "Hide payment details" : "Renew early"}</button>}
 
