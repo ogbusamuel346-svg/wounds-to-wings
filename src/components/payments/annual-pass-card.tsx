@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function AnnualPassCard({ accessUntil, compact = false }: { accessUntil: string | null; compact?: boolean }) {
+export function AnnualPassCard({ accessUntil, price, compact = false }: { accessUntil: string | null; price: number; compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const active = accessUntil !== null && new Date(accessUntil).getTime() > Date.now();
@@ -28,7 +28,7 @@ export function AnnualPassCard({ accessUntil, compact = false }: { accessUntil: 
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
         <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8b4b2c]">{active ? "Annual pass active" : "Unlock full practice"}</p>
-        <h2 className="mt-1 font-serif text-xl font-black text-[#48261f]">Wounds to Wings Practice Pass <span className="whitespace-nowrap text-[#bd6532]">₦700 / year</span></h2>
+        <h2 className="mt-1 font-serif text-xl font-black text-[#48261f]">Wounds to Wings Practice Pass <span className="whitespace-nowrap text-[#bd6532]">₦{price.toLocaleString("en-NG")} / year</span></h2>
         <p className="mt-1 text-sm leading-6 text-[#735f52]">{active ? `Your full practice access is active until ${expiry}. Renewing early adds another year.` : "One payment gives you 12 months of full chapter practice, random practice and the timed CBT."}</p>
       </div>
       <button type="button" onClick={() => void checkout()} disabled={busy} className="shrink-0 rounded-xl bg-[#612f25] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#4d241d] disabled:cursor-wait disabled:opacity-60">

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { getAnnualPassPrice } from "@/lib/payments/settings";
 
 export const runtime = "nodejs";
 
@@ -29,7 +30,8 @@ export async function POST(request: Request) {
   const account = await db.user.findUnique({ where: { id: auth.user!.id }, select: { annualAccessUntil: true } });
   const hasAnnualAccess = auth.user!.role === "ADMIN" || Boolean(account?.annualAccessUntil && account.annualAccessUntil > new Date());
   if (!hasAnnualAccess && mode === "CBT") {
-    return NextResponse.json({ code: "ANNUAL_PASS_REQUIRED", error: "The full timed CBT is included with the ₦700 annual practice pass." }, { status: 402 });
+    const price = await getAnnualPassPrice();
+    return NextResponse.json({ code: "ANNUAL_PASS_REQUIRED", error: `The full timed CBT is included with the ₦${price.toLocaleString("en-NG")} annual practice pass.` }, { status: 402 });
   }
 
   if (mode === "CHAPTER" && !chapterId) return NextResponse.json({ error: "Choose a chapter first." }, { status: 400 });

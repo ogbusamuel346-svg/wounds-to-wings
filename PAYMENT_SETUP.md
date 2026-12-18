@@ -1,6 +1,8 @@
 # Flutterwave annual practice pass
 
-The annual practice pass costs **₦700 for 12 months**. Checkout is hosted by Flutterwave; the server verifies the transaction before granting access.
+The annual practice pass is initially set to **₦700 for 12 months**. Checkout is hosted by Flutterwave; the server verifies the transaction before granting access.
+
+An administrator can change the price from **Admin → Subscription settings**. The new price applies to future checkouts; existing payment references retain the amount recorded when they were created.
 
 ## Configure Vercel
 

@@ -1,7 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
 
-export const ANNUAL_PASS_AMOUNT_NAIRA = 700;
 export const ANNUAL_PASS_CURRENCY = "NGN";
 
 export type VerifiedTransaction = {

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 export async function getStudentDashboardData(userId: string) {
   const completedAttemptFilter = { userId, submittedAt: { not: null } };
 
-  const [summary, recentAttempts, chapters, chapterAttempts, publishedQuestionCount, account] = await Promise.all([
+  const [summary, recentAttempts, chapters, chapterAttempts, publishedQuestionCount, account, appSettings] = await Promise.all([
     db.practiceAttempt.aggregate({
       where: completedAttemptFilter,
       _count: { _all: true },
@@ -45,6 +45,7 @@ export async function getStudentDashboardData(userId: string) {
     }),
     db.question.count({ where: { status: "PUBLISHED", chapter: { novel: { isActive: true } } } }),
     db.user.findUnique({ where: { id: userId }, select: { annualAccessUntil: true } }),
+    db.appSetting.upsert({ where: { id: "global" }, create: { id: "global", annualPassPrice: 700 }, update: {}, select: { annualPassPrice: true } }),
   ]);
 
   const attemptsByChapter = new Map(
@@ -62,6 +63,7 @@ export async function getStudentDashboardData(userId: string) {
     },
     publishedQuestionCount,
     annualAccessUntil: account?.annualAccessUntil?.toISOString() ?? null,
+    annualPassPrice: appSettings.annualPassPrice,
     recentAttempts: recentAttempts.map((attempt) => ({
       id: attempt.id,
       practiceType: attempt.practiceType,

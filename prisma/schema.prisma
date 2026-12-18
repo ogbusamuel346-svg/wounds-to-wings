@@ -87,6 +87,14 @@ model AnnualPassPayment {
   @@map("annual_pass_payments")
 }
 
+model AppSetting {
+  id              String   @id @default("global")
+  annualPassPrice Int      @default(700) @map("annual_pass_price")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("app_settings")
+}
+
 model AuthSession {
   id        String   @id @default(cuid())
   userId    String   @map("user_id")
