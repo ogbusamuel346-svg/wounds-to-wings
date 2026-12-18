@@ -13,6 +13,7 @@ export function PracticeWorkspace({ chapters, publishedQuestionCount, initialMod
   const [chapterId, setChapterId] = useState(chapters[0]?.id ?? "");
   const [questionCount, setQuestionCount] = useState(10);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [attemptId, setAttemptId] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [review, setReview] = useState<Review | null>(null);
@@ -50,12 +51,12 @@ export function PracticeWorkspace({ chapters, publishedQuestionCount, initialMod
       const response = await fetch("/api/practice/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, chapterId: mode === "CHAPTER" ? chapterId : undefined, questionCount: mode === "RANDOM" ? questionCount : undefined }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not start practice.");
-      setQuestions(data.questions); setAttemptId(data.attemptId); setSecondsLeft(30 * 60);
+      setQuestions(data.questions); setAttemptId(data.attemptId); setCurrentIndex(0); setSecondsLeft(30 * 60);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start practice."); }
     finally { setBusy(false); }
   }
 
-  function leaveSession() { setAttemptId(""); setQuestions([]); setReview(null); setAnswers({}); }
+  function leaveSession() { setAttemptId(""); setQuestions([]); setReview(null); setAnswers({}); setCurrentIndex(0); }
   if (attemptId && review) return <main className="mx-auto min-h-screen max-w-4xl px-5 py-10 text-[#33251f] sm:px-8">
     <Link href="/dashboard#results" className="text-sm font-semibold text-[#612f25] hover:underline">← Back to dashboard</Link>
     <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9"><p className="text-sm font-bold uppercase tracking-wider text-[#bd6532]">Practice complete</p><h1 className="mt-2 text-3xl font-extrabold">Your score: {Math.round(review.score)}%</h1><p className="mt-2 text-slate-600">{review.correctAnswers} of {review.totalQuestions} correct. Your result has been saved.</p></section>
@@ -64,15 +65,71 @@ export function PracticeWorkspace({ chapters, publishedQuestionCount, initialMod
     <button onClick={leaveSession} className="mt-6 rounded-xl bg-[#612f25] px-5 py-3 text-sm font-bold text-white">Choose another practice mode</button>
   </main>;
 
-  if (attemptId) return <main className="mx-auto min-h-screen max-w-4xl px-5 py-10 text-[#33251f] sm:px-8">
-    <div className="flex items-center justify-between gap-4"><button onClick={leaveSession} className="text-sm font-semibold text-[#612f25]">← Exit session</button>{mode === "CBT" && <p role="timer" aria-live="off" className="rounded-xl bg-amber-50 px-4 py-2 font-mono font-bold text-amber-800">{Math.floor(secondsLeft / 60).toString().padStart(2, "0")}:{(secondsLeft % 60).toString().padStart(2, "0")}</p>}</div>
-    <p className="mt-8 text-sm font-semibold text-[#bd6532]">Question {Object.keys(answers).length} answered · {questions.length} total</p>
-    <div className="mt-4 space-y-5">{questions.map((question, index) => <article key={question.id} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Question {index + 1}</p><h1 className="mt-2 text-lg font-bold leading-7">{question.questionText}</h1><div className="mt-5 grid gap-3">{question.options.map((option) => <label key={option.optionLabel} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm transition ${answers[question.id] === option.optionLabel ? "border-[#bd6532] bg-[#f7eddb]" : "border-slate-200 hover:border-slate-300"}`}><input type="radio" name={question.id} value={option.optionLabel} checked={answers[question.id] === option.optionLabel} onChange={() => setAnswers((previous) => ({ ...previous, [question.id]: option.optionLabel }))} className="mt-0.5 accent-[#612f25]"/><span><b>{option.optionLabel}.</b> {option.optionText}</span></label>)}</div></article>)}</div>
-    {error && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
-    <button disabled={busy} onClick={() => void submit()} className="mt-6 rounded-xl bg-[#612f25] px-6 py-3 font-bold text-white disabled:opacity-60">{busy ? "Submitting…" : "Submit answers"}</button>
-  </main>;
+  if (attemptId) {
+    const question = questions[currentIndex];
+    const answeredCount = Object.keys(answers).length;
+    const progress = questions.length ? ((currentIndex + 1) / questions.length) * 100 : 0;
 
-  return <main className="min-h-screen bg-[#f4f7fb] px-5 py-10 text-[#33251f] sm:px-8"><div className="mx-auto max-w-4xl">
+    return <main className="min-h-screen bg-[#fffaf0] px-4 py-5 text-[#33251f] sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl">
+        <header className="flex items-center justify-between gap-4">
+          <button onClick={leaveSession} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-[#612f25] transition hover:bg-[#f7eddb]"><span aria-hidden="true">←</span> Exit session</button>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs font-bold uppercase tracking-[.14em] text-[#8a7767] sm:inline">{mode === "CBT" ? "Timed CBT" : mode === "RANDOM" ? "Random practice" : "Chapter practice"}</span>
+            {mode === "CBT" && <p role="timer" aria-live="off" className={`rounded-xl border px-4 py-2 font-mono text-sm font-bold ${secondsLeft < 300 ? "border-rose-200 bg-rose-50 text-rose-700" : "border-[#eadbc3] bg-white text-[#612f25]"}`}>{Math.floor(secondsLeft / 60).toString().padStart(2, "0")}:{(secondsLeft % 60).toString().padStart(2, "0")}</p>}
+          </div>
+        </header>
+
+        <section aria-label="Practice progress" className="mt-5 rounded-2xl border border-[#eadbc3] bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex items-center justify-between gap-3 text-sm"><p className="font-bold text-[#48261f]">Question {currentIndex + 1} <span className="font-medium text-[#8a7767]">of {questions.length}</span></p><p className="text-xs font-semibold text-[#735f52]">{answeredCount} answered</p></div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#f1e5d2]"><div className="h-full rounded-full bg-[#bd6532] transition-all duration-300" style={{ width: `${progress}%` }} /></div>
+        </section>
+
+        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <section className="overflow-hidden rounded-3xl border border-[#eadbc3] bg-white shadow-[0_14px_40px_rgba(97,47,37,.07)]" aria-label={`Question ${currentIndex + 1}`}>
+            {question && <>
+              <div className="border-b border-[#f1e5d2] bg-[#fffaf2] px-5 py-4 sm:px-8"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#bd6532]">Question {String(currentIndex + 1).padStart(2, "0")}</p></div>
+              <div className="px-5 py-7 sm:px-8 sm:py-9">
+                <h1 className="max-w-3xl font-serif text-xl font-bold leading-8 text-[#48261f] sm:text-2xl sm:leading-9">{question.questionText}</h1>
+                <fieldset className="mt-7 space-y-3">
+                  <legend className="sr-only">Choose one answer</legend>
+                  {question.options.map((option) => {
+                    const selected = answers[question.id] === option.optionLabel;
+                    return <label key={option.optionLabel} className={`flex cursor-pointer items-start gap-4 rounded-2xl border p-4 text-sm leading-6 transition-colors sm:p-5 ${selected ? "border-[#bd6532] bg-[#fff6e5] shadow-[0_0_0_1px_#bd6532]" : "border-[#eadbc3] bg-white hover:border-[#d6a452] hover:bg-[#fffaf2]"}`}>
+                      <input type="radio" name={question.id} value={option.optionLabel} checked={selected} onChange={() => setAnswers((previous) => ({ ...previous, [question.id]: option.optionLabel }))} className="mt-1 h-4 w-4 accent-[#612f25]" />
+                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold ${selected ? "bg-[#612f25] text-white" : "bg-[#f7eddb] text-[#612f25]"}`}>{option.optionLabel}</span>
+                      <span className={selected ? "font-semibold text-[#48261f]" : "text-[#55463b]"}>{option.optionText}</span>
+                    </label>;
+                  })}
+                </fieldset>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-[#f1e5d2] bg-[#fffaf2] px-5 py-4 sm:px-8">
+                <button onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))} disabled={currentIndex === 0} className="rounded-xl border border-[#eadbc3] bg-white px-4 py-2.5 text-sm font-bold text-[#612f25] transition hover:bg-[#f7eddb] disabled:cursor-not-allowed disabled:opacity-40">← Previous</button>
+                {currentIndex < questions.length - 1 ? <button onClick={() => setCurrentIndex((index) => Math.min(questions.length - 1, index + 1))} className="rounded-xl bg-[#612f25] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#4d241d]">Next question <span aria-hidden="true">→</span></button> : <button onClick={() => void submit()} disabled={busy} className="rounded-xl bg-[#612f25] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#4d241d] disabled:opacity-60">{busy ? "Submitting…" : "Finish practice"}</button>}
+              </div>
+            </>}
+          </section>
+
+          <aside className="rounded-3xl border border-[#eadbc3] bg-white p-4 shadow-sm sm:p-5">
+            <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-[.14em] text-[#bd6532]">Question list</p><h2 className="mt-1 font-serif text-lg font-bold text-[#48261f]">Your progress</h2></div><span className="rounded-full bg-[#f7eddb] px-2.5 py-1 text-xs font-bold text-[#612f25]">{answeredCount}/{questions.length}</span></div>
+            <div className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-5" aria-label="Go to a question">
+              {questions.map((item, index) => {
+                const answered = Boolean(answers[item.id]);
+                const current = index === currentIndex;
+                return <button key={item.id} onClick={() => setCurrentIndex(index)} aria-label={`Go to question ${index + 1}${answered ? ", answered" : ", unanswered"}`} aria-current={current ? "step" : undefined} className={`grid aspect-square place-items-center rounded-xl border text-xs font-extrabold transition ${current ? "border-[#612f25] bg-[#612f25] text-white ring-2 ring-[#edbd4f] ring-offset-1" : answered ? "border-[#d6a452] bg-[#fff6e5] text-[#612f25] hover:bg-[#f7eddb]" : "border-[#eadbc3] bg-[#fffaf2] text-[#735f52] hover:border-[#d6a452]"}`}>{index + 1}</button>;
+              })}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[11px] font-semibold text-[#8a7767]"><span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#612f25]" />Current</span><span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm border border-[#d6a452] bg-[#fff6e5]" />Answered</span><span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm border border-[#eadbc3] bg-[#fffaf2]" />Unanswered</span></div>
+            {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+            <button disabled={busy} onClick={() => void submit()} className="mt-5 w-full rounded-xl bg-[#bd6532] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#a9542a] disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Submitting…" : "Submit practice"}</button>
+            <p className="mt-3 text-center text-xs leading-5 text-[#8a7767]">You can revisit any question before you submit.</p>
+          </aside>
+        </div>
+      </div>
+    </main>;
+  }
+
+  return <main className="min-h-screen bg-[#fffaf0] px-5 py-10 text-[#33251f] sm:px-8"><div className="mx-auto max-w-4xl">
     <Link href="/dashboard" className="text-sm font-semibold text-[#612f25] hover:underline">← Back to dashboard</Link>
     <p className="mt-8 text-sm font-semibold text-[#bd6532]">SamEduHub · Wounds to Wings</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight">Practice and revision</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Choose a mode. Answers are checked on the server and your results are saved to your account.</p>
     <div className="mt-7 grid gap-3 sm:grid-cols-3">{([ ["CHAPTER", "Chapter practice"], ["RANDOM", "Random practice"], ["CBT", "Full novel CBT"] ] as const).map(([value, label]) => <button key={value} onClick={() => setMode(value)} className={`rounded-xl border p-4 text-left text-sm font-bold ${mode === value ? "border-[#bd6532] bg-[#f7eddb] text-[#612f25]" : "border-slate-200 bg-white text-slate-600"}`}>{label}</button>)}</div>
