@@ -81,6 +81,32 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="bg-[#fffaf0] px-5 py-14 sm:px-8 md:py-20 lg:px-12" aria-labelledby="walkthrough-title">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-[.8fr_1.2fr] md:gap-14">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#bd6532]">Take a quick tour</p>
+            <h2 id="walkthrough-title" className="mt-2 font-serif text-3xl font-black tracking-tight text-[#48261f] sm:text-4xl">See how SamEduHub works.</h2>
+            <p className="mt-4 max-w-lg text-base leading-7 text-[#735f52]">Watch a short walkthrough of the student experience, from choosing a practice session to reviewing your results.</p>
+            <Link href="/register" className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#612f25] px-6 py-3.5 font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#4d241d]">
+              Try it for yourself <span aria-hidden="true" className="text-xl text-[#ffcf61]">→</span>
+            </Link>
+          </div>
+          <div className="overflow-hidden rounded-3xl border border-[#e7d4b5] bg-[#48261f] p-2 shadow-[0_24px_60px_rgba(75,42,29,.18)] sm:p-3">
+            <video
+              className="aspect-video w-full rounded-2xl bg-[#211612]"
+              controls
+              playsInline
+              preload="metadata"
+              poster="/images/wounds-to-wings-cover.png"
+              aria-label="SamEduHub student walkthrough video"
+            >
+              <source src="/videos/sameduhub-student-walkthrough.mp4" type="video/mp4" />
+              Your browser does not support embedded video. You can still <a href="/videos/sameduhub-student-walkthrough.mp4">open the walkthrough video</a>.
+            </video>
+          </div>
+        </div>
+      </section>
+
       <footer className="bg-[#48261f] px-5 py-7 text-center text-sm text-[#f4dfb9] sm:px-8">
         <span className="font-bold text-[#ffcf61]">SamEduHub</span><span className="mx-2 text-[#bd8062]">·</span>Wounds to Wings JAMB Practice
       </footer>
