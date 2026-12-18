@@ -11,6 +11,18 @@ export type VerifiedTransaction = {
   customer?: { email?: string };
 };
 
+export type VerifiedIncomingTransfer = {
+  id: number | string;
+  tx_ref?: string;
+  flw_ref?: string;
+  amount: number;
+  currency: string;
+  status: string;
+  payment_type?: string;
+  created_at?: string;
+  customer?: { name?: string; email?: string; phone_number?: string };
+};
+
 export async function applyAnnualPassPayment(transaction: VerifiedTransaction) {
   const payment = await db.annualPassPayment.findUnique({ where: { reference: transaction.tx_ref }, include: { user: { select: { id: true, email: true } } } });
   if (!payment) return { ok: false as const, reason: "payment_not_found" };
@@ -52,5 +64,18 @@ export async function verifyFlutterwaveTransaction(reference: string) {
   });
   const result = await response.json().catch(() => null) as { status?: string; data?: VerifiedTransaction } | null;
   if (!response.ok || result?.status !== "success" || !result.data) throw new Error("Flutterwave could not verify this payment reference.");
+  return result.data;
+}
+
+export async function verifyFlutterwaveTransactionById(transactionId: string) {
+  const secretKey = process.env.FLW_SECRET_KEY;
+  if (!secretKey) throw new Error("Flutterwave is not configured. Add FLW_SECRET_KEY to the server environment.");
+  if (!/^\d+$/.test(transactionId)) throw new Error("Flutterwave transaction ID is invalid.");
+  const response = await fetch(`https://api.flutterwave.com/v3/transactions/${encodeURIComponent(transactionId)}/verify`, {
+    headers: { Authorization: `Bearer ${secretKey}` },
+    cache: "no-store",
+  });
+  const result = await response.json().catch(() => null) as { status?: string; data?: VerifiedIncomingTransfer } | null;
+  if (!response.ok || result?.status !== "success" || !result.data) throw new Error("Flutterwave could not verify the incoming transfer.");
   return result.data;
 }

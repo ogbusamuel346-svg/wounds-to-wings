@@ -98,19 +98,47 @@ model AnnualPassPayment {
 model ManualPaymentSubmission {
   id           String             @id @default(cuid())
   userId       String             @map("user_id")
-  reference    String             @unique
+  reference    String?            @unique
   amount       Int
   status       ManualPaymentStatus @default(PENDING)
   submittedAt  DateTime           @default(now()) @map("submitted_at")
   reviewedAt   DateTime?          @map("reviewed_at")
   reviewedById String?            @map("reviewed_by_id")
   reviewNote   String?            @map("review_note") @db.VarChar(500)
+  incomingTransferId String?      @unique @map("incoming_transfer_id")
   user         User               @relation("ManualPaymentStudent", fields: [userId], references: [id], onDelete: Cascade)
   reviewedBy  User?              @relation("ManualPaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  incomingTransfer FlutterwaveIncomingTransfer? @relation(fields: [incomingTransferId], references: [id], onDelete: SetNull)
 
   @@index([userId, submittedAt])
   @@index([status, submittedAt])
   @@map("manual_payment_submissions")
+}
+
+model FlutterwaveIncomingTransfer {
+  id                       String   @id @default(cuid())
+  transactionId            String   @unique @map("transaction_id")
+  transactionReference     String?  @map("transaction_reference")
+  flutterwaveReference     String?  @map("flutterwave_reference")
+  amount                   Decimal  @db.Decimal(12, 2)
+  currency                 String   @db.VarChar(3)
+  status                   String   @db.VarChar(30)
+  paymentType              String?  @map("payment_type") @db.VarChar(50)
+  customerName             String?  @map("customer_name")
+  customerEmail            String?  @map("customer_email")
+  customerPhone            String?  @map("customer_phone")
+  senderName               String?  @map("sender_name")
+  senderBank               String?  @map("sender_bank")
+  senderAccount             String?  @map("sender_account")
+  receivedAt               DateTime @map("received_at")
+  createdAt                DateTime @default(now()) @map("created_at")
+  notificationSentAt       DateTime? @map("notification_sent_at")
+  consumedAt               DateTime? @map("consumed_at")
+  submission               ManualPaymentSubmission?
+
+  @@index([receivedAt])
+  @@index([currency, amount, receivedAt])
+  @@map("flutterwave_incoming_transfers")
 }
 
 model AppSetting {

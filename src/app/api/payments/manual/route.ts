@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { requireApiRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getAnnualPassPrice } from "@/lib/payments/settings";
+import { sendPaymentAdminNotification } from "@/lib/payments/admin-notifications";
 
 export const runtime = "nodejs";
-
-const submissionSchema = z.object({
-  reference: z.string().trim().min(6).max(100).regex(/^[A-Za-z0-9_-]+$/, "Use the transaction reference shown by Flutterwave."),
-});
 
 export async function GET() {
   const auth = await requireApiRole("STUDENT");
@@ -32,22 +28,42 @@ export async function GET() {
 export async function POST(request: Request) {
   const auth = await requireApiRole("STUDENT");
   if (auth.response) return auth.response;
-  const parsed = submissionSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Enter a valid Flutterwave transaction reference." }, { status: 400 });
+  const payload = await request.json().catch(() => ({}));
+  if (payload && typeof payload === "object" && "reference" in payload) {
+    return NextResponse.json({ error: "You no longer need to enter a transaction reference. Just confirm that you have transferred." }, { status: 400 });
+  }
 
   const activePending = await db.manualPaymentSubmission.count({ where: { userId: auth.user!.id, status: "PENDING" } });
-  if (activePending >= 3) return NextResponse.json({ error: "You already have three payments waiting for review." }, { status: 409 });
+  if (activePending >= 1) return NextResponse.json({ error: "Your transfer confirmation is already waiting for review." }, { status: 409 });
 
+  const [amount, account] = await Promise.all([
+    getAnnualPassPrice(),
+    db.user.findUnique({ where: { id: auth.user!.id }, select: { fullName: true, email: true } }),
+  ]);
+  const submission = await db.manualPaymentSubmission.create({
+    data: { userId: auth.user!.id, amount },
+    select: { id: true, reference: true, amount: true, status: true, submittedAt: true },
+  });
+  let emailNotificationSent = true;
   try {
-    const submission = await db.manualPaymentSubmission.create({
-      data: { userId: auth.user!.id, reference: parsed.data.reference, amount: await getAnnualPassPrice() },
-      select: { id: true, reference: true, amount: true, status: true, submittedAt: true },
-    });
-    return NextResponse.json({ submission, message: "Payment reference submitted for admin review." }, { status: 201 });
+    await sendPaymentAdminNotification(
+      "Student reports an annual pass transfer",
+      "Transfer claim needs review",
+      [
+        `${account?.fullName ?? "A student"} says they have transferred ₦${amount.toLocaleString("en-NG")} to the SamEduHub fixed virtual account.`,
+        `Student name: ${account?.fullName ?? "Unavailable"}. Student email: ${account?.email ?? "Unavailable"}. Submitted: ${submission.submittedAt.toISOString()}.`,
+        "Check the matching incoming Flutterwave transfer and verify the amount before granting access. The student did not need to copy a transaction reference.",
+      ],
+    );
   } catch (error) {
-    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-      return NextResponse.json({ error: "That transaction reference has already been submitted." }, { status: 409 });
-    }
-    throw error;
+    emailNotificationSent = false;
+    console.error("Could not send annual-pass claim notification:", error);
   }
+  return NextResponse.json({
+    submission,
+    emailNotificationSent,
+    message: emailNotificationSent
+      ? "Your confirmation was sent to SamEduHub for review."
+      : "Your confirmation was saved. Email notification could not be sent, but an admin can still review it in the dashboard.",
+  }, { status: 201 });
 }
