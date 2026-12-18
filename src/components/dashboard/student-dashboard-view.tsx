@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { ProfileEditor } from "@/components/dashboard/profile-editor";
-import { AnnualPassCard } from "@/components/payments/annual-pass-card";
+import { ManualAnnualPassCard } from "@/components/payments/manual-annual-pass-card";
 
 type DashboardData = Awaited<ReturnType<typeof import("@/lib/dashboard/student-dashboard").getStudentDashboardData>>;
 
@@ -104,7 +104,7 @@ export function StudentDashboardView({ user, data }: { user: { fullName: string;
           <StatCard label="Highest score" value={scoreLabel(data.stats.highestScore)} detail="Your best completed session" icon="★" tone="violet" />
         </section>
 
-        <div className="mt-6"><AnnualPassCard accessUntil={data.annualAccessUntil} price={data.annualPassPrice} compact /></div>
+        <div className="mt-6"><ManualAnnualPassCard accessUntil={data.annualAccessUntil} price={data.annualPassPrice} /></div>
 
         <section id="practice" className="mt-10 scroll-mt-28">
           <SectionHeading eyebrow="Choose how to study" title="Practice your way" />

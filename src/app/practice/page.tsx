@@ -1,7 +1,7 @@
 import { requirePageRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { PracticeWorkspace } from "@/components/practice/practice-workspace";
-import { AnnualPassCard } from "@/components/payments/annual-pass-card";
+import { ManualAnnualPassCard } from "@/components/payments/manual-annual-pass-card";
 import { getAnnualPassPrice } from "@/lib/payments/settings";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   const hasAnnualAccess = user.role === "ADMIN" || Boolean(account?.annualAccessUntil && account.annualAccessUntil > new Date());
   const initialMode = requestedMode === "RANDOM" || requestedMode === "CBT" ? requestedMode : "CHAPTER";
   return <>
-    <div className="mx-auto max-w-4xl px-5 pt-8 sm:px-8"><AnnualPassCard accessUntil={accessUntil} price={annualPassPrice} compact /></div>
+    <div className="mx-auto max-w-4xl px-5 pt-8 sm:px-8"><ManualAnnualPassCard accessUntil={accessUntil} price={annualPassPrice} /></div>
     <PracticeWorkspace chapters={chapters.map(({ _count, ...chapter }) => ({ ...chapter, questionCount: _count.questions }))} publishedQuestionCount={publishedQuestionCount} initialMode={initialMode} hasAnnualAccess={hasAnnualAccess} annualPassPrice={annualPassPrice} />
   </>;
 }
