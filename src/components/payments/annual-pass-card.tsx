@@ -14,12 +14,12 @@ export function AnnualPassCard({ accessUntil, compact = false }: { accessUntil: 
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/payments/paystack/initialize", { method: "POST" });
-      const result = await response.json() as { authorizationUrl?: string; error?: string };
-      if (!response.ok || !result.authorizationUrl) throw new Error(result.error ?? "Could not open Paystack checkout.");
-      window.location.assign(result.authorizationUrl);
+      const response = await fetch("/api/payments/flutterwave/initialize", { method: "POST" });
+      const result = await response.json() as { checkoutUrl?: string; error?: string };
+      if (!response.ok || !result.checkoutUrl) throw new Error(result.error ?? "Could not open Flutterwave checkout.");
+      window.location.assign(result.checkoutUrl);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not open Paystack checkout.");
+      setError(cause instanceof Error ? cause.message : "Could not open Flutterwave checkout.");
       setBusy(false);
     }
   }
@@ -32,7 +32,7 @@ export function AnnualPassCard({ accessUntil, compact = false }: { accessUntil: 
         <p className="mt-1 text-sm leading-6 text-[#735f52]">{active ? `Your full practice access is active until ${expiry}. Renewing early adds another year.` : "One payment gives you 12 months of full chapter practice, random practice and the timed CBT."}</p>
       </div>
       <button type="button" onClick={() => void checkout()} disabled={busy} className="shrink-0 rounded-xl bg-[#612f25] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#4d241d] disabled:cursor-wait disabled:opacity-60">
-        {busy ? "Opening Paystack…" : active ? "Extend access" : "Get annual access"}
+        {busy ? "Opening Flutterwave…" : active ? "Extend access" : "Get annual access"}
       </button>
     </div>
     {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}

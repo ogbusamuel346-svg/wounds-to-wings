@@ -1,23 +1,23 @@
 import "server-only";
 import { db } from "@/lib/db";
 
-export const ANNUAL_PASS_AMOUNT_KOBO = 70_000;
+export const ANNUAL_PASS_AMOUNT_NAIRA = 700;
 export const ANNUAL_PASS_CURRENCY = "NGN";
 
-type VerifiedTransaction = {
+export type VerifiedTransaction = {
   status: string;
-  reference: string;
+  tx_ref: string;
   amount: number;
   currency: string;
   customer?: { email?: string };
 };
 
 export async function applyAnnualPassPayment(transaction: VerifiedTransaction) {
-  const payment = await db.annualPassPayment.findUnique({ where: { reference: transaction.reference }, include: { user: { select: { id: true, email: true } } } });
+  const payment = await db.annualPassPayment.findUnique({ where: { reference: transaction.tx_ref }, include: { user: { select: { id: true, email: true } } } });
   if (!payment) return { ok: false as const, reason: "payment_not_found" };
   if (payment.status === "SUCCESS") return { ok: true as const, alreadyApplied: true };
 
-  if (transaction.status !== "success" || transaction.amount !== payment.amount || transaction.currency !== payment.currency || transaction.currency !== ANNUAL_PASS_CURRENCY || transaction.customer?.email?.toLowerCase() !== payment.user.email.toLowerCase()) {
+  if (transaction.status !== "successful" || transaction.amount !== payment.amount || transaction.currency !== payment.currency || transaction.currency !== ANNUAL_PASS_CURRENCY || transaction.customer?.email?.toLowerCase() !== payment.user.email.toLowerCase()) {
     return { ok: false as const, reason: "payment_details_mismatch" };
   }
 
@@ -42,14 +42,16 @@ export async function applyAnnualPassPayment(transaction: VerifiedTransaction) {
   return applied ? { ok: true as const, alreadyApplied: false } : { ok: true as const, alreadyApplied: true };
 }
 
-export async function verifyPaystackTransaction(reference: string) {
-  const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  if (!secretKey) throw new Error("Paystack is not configured. Add PAYSTACK_SECRET_KEY to the server environment.");
-  const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+export async function verifyFlutterwaveTransaction(reference: string) {
+  const secretKey = process.env.FLW_SECRET_KEY;
+  if (!secretKey) throw new Error("Flutterwave is not configured. Add FLW_SECRET_KEY to the server environment.");
+  const url = new URL("https://api.flutterwave.com/v3/transactions/verify_by_reference");
+  url.searchParams.set("tx_ref", reference);
+  const response = await fetch(url, {
     headers: { Authorization: `Bearer ${secretKey}` },
     cache: "no-store",
   });
-  const result = await response.json().catch(() => null) as { status?: boolean; data?: VerifiedTransaction } | null;
-  if (!response.ok || !result?.status || !result.data) throw new Error("Paystack could not verify this payment reference.");
+  const result = await response.json().catch(() => null) as { status?: string; data?: VerifiedTransaction } | null;
+  if (!response.ok || result?.status !== "success" || !result.data) throw new Error("Flutterwave could not verify this payment reference.");
   return result.data;
 }
