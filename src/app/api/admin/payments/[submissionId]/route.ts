@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiRole } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { renderBrandedEmail, sendEmail } from "@/lib/email/sender";
 
 export const runtime = "nodejs";
 
@@ -57,7 +58,42 @@ export async function POST(request: Request, { params }: { params: Promise<{ sub
       return true;
     });
     if (!result) return NextResponse.json({ error: "This payment has already been reviewed." }, { status: 409 });
-    return NextResponse.json({ message: parsed.data.decision === "APPROVED" ? "Payment approved and annual access granted." : "Payment submission rejected." });
+
+    if (parsed.data.decision === "APPROVED") {
+      const payment = await db.manualPaymentSubmission.findUnique({
+        where: { id: submissionId },
+        select: { amount: true, user: { select: { fullName: true, email: true, annualAccessUntil: true } } },
+      });
+      if (!payment) return NextResponse.json({ message: "Payment approved and annual access granted.", emailSent: false });
+
+      const accessUntil = payment.user.annualAccessUntil
+        ? new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(payment.user.annualAccessUntil)
+        : "the next 365 days";
+      const dashboardUrl = process.env.AUTH_URL?.startsWith("https://")
+        ? new URL("/dashboard", process.env.AUTH_URL).toString()
+        : "https://wounds-to-wings.vercel.app/dashboard";
+      const content = renderBrandedEmail({
+        preheader: "Your SamEduHub payment has been confirmed.",
+        title: "Payment confirmed",
+        greetingName: payment.user.fullName,
+        paragraphs: [
+          `Your annual practice pass payment of ₦${payment.amount.toLocaleString("en-NG")} has been verified.`,
+          `Your full practice access is active through ${accessUntil}. You can now continue with chapter practice, random practice, and timed CBT sessions.`,
+        ],
+        buttonLabel: "Go to your dashboard",
+        actionUrl: dashboardUrl,
+      });
+
+      try {
+        await sendEmail({ to: payment.user.email, subject: "SamEduHub payment confirmed", text: content.text, html: content.html });
+        return NextResponse.json({ message: "Payment approved, access granted, and confirmation email sent to the student.", emailSent: true });
+      } catch (error) {
+        console.error("Could not send annual-pass confirmation to the student:", error);
+        return NextResponse.json({ message: "Payment approved and access granted, but the confirmation email could not be delivered. Check SMTP settings.", emailSent: false });
+      }
+    }
+
+    return NextResponse.json({ message: "Payment submission rejected." });
   } catch {
     return NextResponse.json({ error: "Could not update this payment submission." }, { status: 500 });
   }
