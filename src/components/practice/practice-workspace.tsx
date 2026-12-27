@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 type Chapter = { id: string; chapterNumber: number; title: string; questionCount: number };
 type Question = { id: string; questionText: string; options: { optionLabel: string; optionText: string }[] };
 type Answer = { questionId: string; selectedOption: string | null; isCorrect: boolean; correctOption: string; explanation: string; options: { optionLabel: string; optionText: string }[] };
-type Review = { score: number; correctAnswers: number; totalQuestions: number; answers: Answer[] };
+type Review = { score: number; correctAnswers: number; totalQuestions: number; durationSeconds: number; answers: Answer[] };
 
 export function PracticeWorkspace({ chapters, publishedQuestionCount, initialMode = "CHAPTER", hasAnnualAccess = false, annualPassPrice }: { chapters: Chapter[]; publishedQuestionCount: number; initialMode?: "CHAPTER" | "RANDOM" | "CBT"; hasAnnualAccess?: boolean; annualPassPrice: number }) {
   const [mode, setMode] = useState<"CHAPTER" | "RANDOM" | "CBT">(initialMode);
@@ -57,13 +57,26 @@ export function PracticeWorkspace({ chapters, publishedQuestionCount, initialMod
   }
 
   function leaveSession() { setAttemptId(""); setQuestions([]); setReview(null); setAnswers({}); setCurrentIndex(0); }
-  if (attemptId && review) return <main className="mx-auto min-h-screen max-w-4xl px-5 py-10 text-[#33251f] sm:px-8">
+  if (attemptId && review) {
+    const unanswered = review.answers.filter((answer) => !answer.selectedOption).length;
+    const incorrect = review.totalQuestions - review.correctAnswers - unanswered;
+    const timeTaken = `${Math.floor(review.durationSeconds / 60).toString().padStart(2, "0")}:${(review.durationSeconds % 60).toString().padStart(2, "0")}`;
+    return <main className="mx-auto min-h-screen max-w-4xl px-5 py-10 text-[#33251f] sm:px-8">
     <Link href="/dashboard#results" className="text-sm font-semibold text-[#612f25] hover:underline">← Back to dashboard</Link>
-    <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9"><p className="text-sm font-bold uppercase tracking-wider text-[#bd6532]">Practice complete</p><h1 className="mt-2 text-3xl font-extrabold">Your score: {Math.round(review.score)}%</h1><p className="mt-2 text-slate-600">{review.correctAnswers} of {review.totalQuestions} correct. Your result has been saved.</p></section>
+    <section className="mt-8 overflow-hidden rounded-3xl border border-[#eadbc3] bg-white shadow-[0_14px_40px_rgba(97,47,37,.08)]">
+      <div className="bg-[#48261f] px-6 py-6 text-white sm:px-9 sm:py-8"><p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#ffcf61]">{mode === "CBT" ? "CBT score report" : "Practice score report"}</p><h1 className="mt-2 font-serif text-3xl font-black sm:text-4xl">Session complete</h1><p className="mt-2 text-sm text-[#f4dfb9]">Your result has been saved to your practice history.</p></div>
+      <div className="grid gap-5 p-6 sm:grid-cols-[1fr_1.4fr] sm:items-center sm:px-9 sm:py-8">
+        <div className="rounded-2xl bg-[#fff6e5] p-5 text-center"><p className="text-xs font-extrabold uppercase tracking-[.14em] text-[#8b4b2c]">Final score</p><p className="mt-1 font-serif text-6xl font-black tracking-tight text-[#612f25]">{Math.round(review.score)}<span className="text-3xl">%</span></p><p className="mt-2 text-sm font-bold text-[#735f52]">{review.correctAnswers} / {review.totalQuestions} marks</p></div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[{ label: "Correct", value: review.correctAnswers, style: "bg-emerald-50 text-emerald-800" }, { label: "Incorrect", value: incorrect, style: "bg-rose-50 text-rose-800" }, { label: "Unanswered", value: unanswered, style: "bg-[#f7eddb] text-[#735f52]" }, { label: "Time used", value: timeTaken, style: "bg-[#f4f0ff] text-[#5d438b]" }].map((stat) => <div key={stat.label} className={`rounded-2xl p-4 ${stat.style}`}><p className="text-xs font-bold">{stat.label}</p><p className="mt-2 text-2xl font-extrabold tabular-nums">{stat.value}</p></div>)}
+        </div>
+      </div>
+    </section>
     <h2 className="mb-4 mt-9 text-xl font-bold">Answer review</h2>
     <div className="space-y-4">{questions.map((question, index) => { const answer = review.answers.find((item) => item.questionId === question.id)!; return <article key={question.id} className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold text-slate-400">QUESTION {index + 1} · <span className={answer.isCorrect ? "text-emerald-700" : "text-rose-700"}>{answer.isCorrect ? "CORRECT" : "REVIEW"}</span></p><h3 className="mt-2 font-semibold">{question.questionText}</h3><ul className="mt-3 space-y-2 text-sm">{answer.options.map((option) => <li key={option.optionLabel} className={`rounded-lg px-3 py-2 ${option.optionLabel === answer.correctOption ? "bg-emerald-50 font-semibold text-emerald-800" : option.optionLabel === answer.selectedOption ? "bg-rose-50 text-rose-800" : "bg-slate-50 text-slate-600"}`}>{option.optionLabel}. {option.optionText}{option.optionLabel === answer.correctOption ? " · Correct answer" : ""}</li>)}</ul><p className="mt-3 rounded-lg bg-[#f7eddb] px-3 py-2 text-sm leading-6 text-slate-700"><strong>Explanation:</strong> {answer.explanation}</p></article>; })}</div>
     <button onClick={leaveSession} className="mt-6 rounded-xl bg-[#612f25] px-5 py-3 text-sm font-bold text-white">Choose another practice mode</button>
   </main>;
+  }
 
   if (attemptId) {
     const question = questions[currentIndex];

@@ -66,6 +66,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ att
       score,
       correctAnswers,
       totalQuestions: attempt.totalQuestions,
+      durationSeconds: Math.max(0, Math.floor((submittedAt.getTime() - attempt.startedAt.getTime()) / 1000)),
       answers: reviewed.map(({ selectedOption, isCorrect, question }) => ({ questionId: question.id, selectedOption, isCorrect, correctOption: question.correctOption, explanation: question.explanation, options: question.options })),
     };
   });
